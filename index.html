@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو تدقيق ترويسات الأمان وCSP | Security Headers &amp; CSP Audit Studio — المبرمج مرتضى</title>
+<meta name="description" content="دقّق ترويسات أمان موقعك الحقيقية: HSTS وCSP والكوكيز وCORS، درجة شفافة وإعدادات تحصين جاهزة. Audit real HTTP security headers and CSP with a transparent score. Programmer Mortada.">
+<style>
+:root{--bg:#070b18;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f5ff;--mut:#a7b2d4;--acc:#38e1ff;--acc2:#8b5cff;--ok:#2ee6a8;--warn:#ffc24d;--bad:#ff5d73;--red:#e8262d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none;z-index:0;animation:float 14s ease-in-out infinite alternate}
+.orb.a{width:420px;height:420px;background:#123a8f;top:-140px;inset-inline-start:-100px}
+.orb.b{width:360px;height:360px;background:#4b1d8f;bottom:-120px;inset-inline-end:-80px;animation-delay:-6s}
+@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,40px) scale(1.12)}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 0 8px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:0 0 auto}
+.logo .ring{transform-origin:center;animation:spin 9s linear infinite}
+.logo .pulse{transform-origin:center;animation:pulse 2.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+h1{font-size:clamp(22px,4vw,34px);margin:0;line-height:1.25}
+.sub{color:var(--mut);margin:4px 0 0;font-size:14px}
+.credit{color:var(--acc);font-weight:700}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s;font-family:inherit}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(56,225,255,.35)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:7px 11px;font-size:13px;min-height:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;backdrop-filter:blur(14px);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{margin:0 0 6px;font-size:19px;display:flex;gap:9px;align-items:center}
+.hint{color:var(--mut);font-size:13.5px;line-height:1.7;margin:0 0 14px}
+.ico{width:26px;height:26px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,rgba(56,225,255,.25),rgba(139,92,255,.25));transition:transform .25s}
+.card:hover .ico{transform:rotate(-8deg) scale(1.12)}
+.ico svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{font-size:13px;color:var(--mut);display:block;margin:0 0 6px;font-weight:700}
+input,select,textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 12px;font-family:inherit;font-size:16px;min-height:44px}
+textarea{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;min-height:190px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;transition:transform .2s}
+.stat:hover{transform:translateY(-3px)}
+.stat b{font-size:26px;display:block;line-height:1.15}
+.stat span{color:var(--mut);font-size:12.5px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.dash{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
+@media(max-width:640px){.dash{grid-template-columns:1fr;justify-items:center}}
+.ringWrap{position:relative;width:180px;height:180px}
+.ringWrap svg{transform:rotate(-90deg)}
+.ringBg{stroke:rgba(255,255,255,.12)}.ringFg{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ringCenter{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringCenter b{font-size:42px;line-height:1}.ringCenter span{color:var(--mut);font-size:13px}
+.barRow{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.bar{height:12px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;line-height:1.55}
+th{color:var(--mut)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.pass{background:rgba(46,230,168,.16);color:var(--ok)}.pill.warn{background:rgba(255,194,77,.16);color:var(--warn)}.pill.fail{background:rgba(255,93,115,.16);color:var(--bad)}.pill.info{background:rgba(56,225,255,.16);color:var(--acc)}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;unicode-bidi:embed;word-break:break-all}
+pre{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:12.5px;line-height:1.65;max-height:420px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:8px 13px;min-height:44px;cursor:pointer;font-family:inherit;font-size:13px;transition:transform .15s,border-color .15s}
+.chip:hover{transform:translateY(-2px);border-color:var(--acc)}
+.check{display:flex;gap:9px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;font-size:13.5px;color:var(--txt);margin:0}
+.check input{width:20px;height:20px;min-height:0;accent-color:var(--acc);flex:0 0 auto}
+.log{max-height:190px;overflow:auto;font-size:13px;line-height:1.9;color:var(--mut)}
+.log b{color:var(--txt)}
+.trend{display:flex;gap:6px;align-items:flex-end;height:90px;padding-top:8px}
+.trend i{flex:1;min-width:8px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--acc),var(--acc2));transition:height .8s;position:relative}
+.empty{color:var(--mut);text-align:center;padding:22px 10px;line-height:1.8}
+footer{color:var(--mut);font-size:13.5px;line-height:2;text-align:center;padding:22px 8px 0}
+footer a{color:var(--acc);text-decoration:none;font-weight:700}
+.note{border:1px dashed rgba(255,194,77,.5);background:rgba(255,194,77,.07);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.75;color:#ffe3a3}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;z-index:60;background:radial-gradient(circle at 35% 30%,#ff7a7a,#e8262d 55%,#a30d14);box-shadow:0 12px 32px rgba(232,38,45,.45);transition:transform .2s;animation:bob 3s ease-in-out infinite}
+#sabBtn:hover{transform:scale(1.08)}#sabBtn:active{transform:scale(.94)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+#sabBtn .eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%}
+#sabBtn .eye.l{inset-inline-start:16px}#sabBtn .eye.r{inset-inline-end:16px}
+#sabBtn .pupil{position:absolute;width:6px;height:6px;background:#141414;border-radius:50%;top:5px;left:3.5px;transition:transform .12s}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:rgba(13,18,38,.97);border:1px solid var(--line);border-radius:20px;z-index:61;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:rise .3s ease both}
+#sabPanel[hidden]{display:none}
+.sabHead{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.sabHead button{background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.7}
+.msg{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.bot{background:var(--card2);align-self:flex-start}.msg.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06101f;align-self:flex-end;font-weight:600}
+.msg.typing{opacity:.65;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.chip.active{border-color:var(--acc);background:rgba(56,225,255,.18);font-weight:800}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+table{min-width:640px}
+@media(max-width:640px){.barRow{grid-template-columns:96px 1fr 46px}}
+.sampleBadge{display:inline-block;background:rgba(255,194,77,.18);color:var(--warn);border:1px solid rgba(255,194,77,.5);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:800;margin-top:8px}
+#sabChips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.sabFoot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabFoot input{flex:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs><circle class="ring" cx="32" cy="32" r="29" fill="none" stroke="url(#lg)" stroke-width="3" stroke-dasharray="10 7"/><path class="pulse" d="M32 12l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V18z" fill="rgba(56,225,255,.18)" stroke="#38e1ff" stroke-width="2.5"/><path d="M24 32l6 6 11-12" fill="none" stroke="#2ee6a8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="sub"><span data-i18n="subtitle"></span> · <span class="credit" data-i18n="credit"></span></p>
+    </div>
+  </div>
+  <button class="btn ghost" id="langBtn">English</button>
+</header>
+
+<!-- Dashboard -->
+<section class="card" aria-label="dashboard">
+  <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span data-i18n="dashTitle"></span></h2>
+  <p class="hint" data-i18n="dashHint"></p><div id="sampleBadge" class="sampleBadge" hidden></div>
+  <div class="dash">
+    <div class="ringWrap">
+      <svg width="180" height="180" viewBox="0 0 180 180"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs>
+      <circle class="ringBg" cx="90" cy="90" r="78" fill="none" stroke-width="14"/>
+      <circle class="ringFg" id="scoreRing" cx="90" cy="90" r="78" fill="none" stroke-width="14" stroke-dasharray="490" stroke-dashoffset="490"/></svg>
+      <div class="ringCenter"><b id="scoreNum">—</b><span id="gradeTxt"></span></div>
+    </div>
+    <div>
+      <div class="grid g4">
+        <div class="stat"><b class="ok" id="stPass">0</b><span data-i18n="stPass"></span></div>
+        <div class="stat"><b class="warn" id="stWarn">0</b><span data-i18n="stWarn"></span></div>
+        <div class="stat"><b class="bad" id="stFail">0</b><span data-i18n="stFail"></span></div>
+        <div class="stat"><b id="stHeaders">0</b><span data-i18n="stHeaders"></span></div>
+      </div>
+      <div id="catBars" style="margin-top:14px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Input -->
+<section class="card">
+  <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span data-i18n="inTitle"></span></h2>
+  <p class="hint" data-i18n="inHint"></p><p class="hint" data-i18n="steps"></p>
+  <div class="note" data-i18n="corsNote"></div>
+  <div style="height:12px"></div>
+  <div class="grid g2">
+    <div><label for="siteName" data-i18n="siteLabel"></label><input id="siteName" placeholder="example.com"></div>
+    <div><label data-i18n="examplesLabel"></label>
+      <div class="row">
+        <button class="chip" data-ex="weak" data-i18n="exWeak"></button>
+        <button class="chip" data-ex="wp" data-i18n="exWp"></button>
+        <button class="chip" data-ex="strong" data-i18n="exStrong"></button>
+      </div>
+    </div>
+  </div>
+  <div style="height:12px"></div>
+  <label for="headersIn" data-i18n="headersLabel"></label>
+  <textarea id="headersIn" spellcheck="false" placeholder="HTTP/2 200&#10;content-type: text/html; charset=utf-8&#10;strict-transport-security: max-age=31536000; includeSubDomains&#10;content-security-policy: default-src 'self'; object-src 'none'&#10;set-cookie: session=…; Secure; HttpOnly; SameSite=Lax"></textarea>
+  <div style="height:12px"></div>
+  <div class="row">
+    <button class="btn" id="auditBtn" data-i18n="auditBtn"></button>
+    <button class="btn ghost" id="clearBtn" data-i18n="clearBtn"></button>
+    <button class="btn ghost" id="exportBtn" data-i18n="exportBtn"></button>
+    <button class="btn ghost" id="copyBtn" data-i18n="copyBtn"></button>
+  </div>
+  <p class="hint" id="parseMsg" role="status" aria-live="polite" style="margin-top:10px"></p>
+</section>
+
+<!-- Findings -->
+<section class="card">
+  <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><span data-i18n="findTitle"></span></h2>
+  <p class="hint" data-i18n="findHint"></p>
+  <div class="row" id="filterRow">
+    <button class="chip" data-f="all" data-i18n="fAll"></button>
+    <button class="chip" data-f="fail" data-i18n="fFail"></button>
+    <button class="chip" data-f="warn" data-i18n="fWarn"></button>
+    <button class="chip" data-f="pass" data-i18n="fPass"></button>
+  </div>
+  <div style="overflow:auto;margin-top:10px"><table>
+    <thead><tr><th data-i18n="thCheck"></th><th data-i18n="thStatus"></th><th data-i18n="thEvidence"></th><th data-i18n="thFix"></th></tr></thead>
+    <tbody id="findBody"></tbody>
+  </table></div>
+</section>
+
+<!-- CSP + cookies -->
+<div class="grid g2">
+  <section class="card" style="margin:0">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg></span><span data-i18n="cspTitle"></span></h2>
+    <p class="hint" data-i18n="cspHint"></p>
+    <div id="cspBox"></div>
+  </section>
+  <section class="card" style="margin:0">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="14" r=".6"/><circle cx="14" cy="8" r=".6"/></svg></span><span data-i18n="cookieTitle"></span></h2>
+    <p class="hint" data-i18n="cookieHint"></p>
+    <div id="cookieBox"></div>
+  </section>
+</div>
+
+<!-- Generator -->
+<section class="card">
+  <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></span><span data-i18n="genTitle"></span></h2>
+  <p class="hint" data-i18n="genHint"></p>
+  <div class="grid g3">
+    <div><label for="serverSel" data-i18n="serverLabel"></label>
+      <select id="serverSel">
+        <option value="nginx">Nginx</option><option value="apache">Apache (.htaccess)</option>
+        <option value="express">Node.js / Express</option><option value="next">Next.js</option>
+        <option value="cloudflare">Cloudflare Workers</option><option value="raw">Raw headers</option>
+      </select></div>
+    <div><label for="imgDom" data-i18n="imgDomains"></label><input id="imgDom" placeholder="cdn.example.com data:"></div>
+    <div><label for="connDom" data-i18n="connectDomains"></label><input id="connDom" placeholder="api.example.com"></div>
+    <div><label for="scriptDom" data-i18n="scriptDomains"></label><input id="scriptDom" placeholder="cdn.example.com"></div>
+    <div><label for="frameAnc" data-i18n="frameAnc"></label><input id="frameAnc" placeholder="'self'"></div>
+    <div><label for="styleDom" data-i18n="styleDomains"></label><input id="styleDom" placeholder="fonts.googleapis.com"></div>
+  </div>
+  <div style="height:12px"></div>
+  <div class="grid g3">
+    <label class="check"><input type="checkbox" id="optNonce" checked><span data-i18n="optNonce"></span></label>
+    <label class="check"><input type="checkbox" id="optPreload"><span data-i18n="optPreload"></span></label>
+    <label class="check"><input type="checkbox" id="optCoep"><span data-i18n="optCoep"></span></label>
+    <label class="check"><input type="checkbox" id="optInlineStyle"><span data-i18n="optInlineStyle"></span></label>
+    <label class="check"><input type="checkbox" id="optReport"><span data-i18n="optReport"></span></label>
+    <label class="check"><input type="checkbox" id="optNoServer" checked><span data-i18n="optNoServer"></span></label>
+  </div>
+  <div style="height:12px"></div>
+  <label data-i18n="cspOutLabel"></label>
+  <pre id="cspOut"></pre>
+  <label data-i18n="snippetLabel"></label>
+  <pre id="snippetOut"></pre>
+  <div class="row">
+    <button class="btn small" id="copySnippet" data-i18n="copySnippet"></button>
+    <button class="btn ghost small" id="downloadSnippet" data-i18n="dlSnippet"></button>
+    <button class="btn ghost small" id="testSnippet" data-i18n="testSnippet"></button>
+  </div>
+  <p class="hint" id="genMsg" role="status" aria-live="polite" style="margin-top:10px"></p><p class="hint" data-i18n="nonceNote"></p>
+</section>
+
+<!-- History + log -->
+<div class="grid g2">
+  <section class="card" style="margin:0">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span data-i18n="histTitle"></span></h2>
+    <p class="hint" data-i18n="histHint"></p>
+    <div class="trend" id="trend"></div>
+    <div id="histList" class="log"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="clearHist" data-i18n="clearHist"></button></div>
+  </section>
+  <section class="card" style="margin:0">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span data-i18n="logTitle"></span></h2>
+    <p class="hint" data-i18n="logHint"></p>
+    <div id="eventLog" class="log"></div>
+  </section>
+</div>
+
+<footer>
+  <div data-i18n="footCredit"></div>
+  <div><span data-i18n="contact"></span>: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+  <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
+</footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead"><span data-i18n="sabName"></span><button id="sabClose" aria-label="Close">×</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabChips"></div>
+  <div class="sabFoot"><input id="sabInput" aria-label="Sabouna AI"><button class="btn small" id="sabSend" data-i18n="send"></button></div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lang=store.get("shcs-lang")==="en"?"en":"ar";
+const T={
+ar:{title:"استوديو تدقيق ترويسات الأمان وCSP",subtitle:"درجة حقيقية من ترويسات موقعك الفعلية + إعدادات تحصين جاهزة",credit:"المبرمج مرتضى / Programmer Mortada",
+dashTitle:"لوحة التحكم",dashHint:"مؤشرات محسوبة فعلياً من الترويسات التي تلصقها: الدرجة بأوزان شفافة (ناجح = الوزن كامل، تحذير = النصف، فاشل = صفر)، وتتحدث فوراً مع كل تدقيق.",
+stPass:"ناجح",stWarn:"تحذير",stFail:"فاشل",stHeaders:"ترويسة مُحلَّلة",grade:"التقدير",
+inTitle:"ترويسات موقعك الحقيقية",inHint:"الصق مخرجات curl -I https://موقعك أو ترويسات الاستجابة من أدوات المطور (Network ← Response Headers). التحليل محلي بالكامل على جهازك — لا تُرسل الترويسات لأي خادم.",
+corsNote:"بصراحة: المتصفح يمنع قراءة ترويسات مواقع أخرى (CORS)، لذلك لا ندّعي فحصاً مباشراً من رابط — الصق الترويسات الحقيقية من curl أو أدوات المطور وستحصل على تدقيق كامل. لا تلصق كلمات مرور أو توكنات جلسة حقيقية؛ قيمة الكوكي لا تهم، فقط أعلامها.",
+siteLabel:"اسم الموقع (للسجل)",examplesLabel:"أمثلة للتجربة (بيانات مثال مُعلَّمة)",exWeak:"مثال: موقع ضعيف",exWp:"مثال: ووردبريس نموذجي",exStrong:"مثال: موقع مُحصَّن",
+headersLabel:"ترويسات الاستجابة (HTTP response headers)",auditBtn:"دقّق الآن",clearBtn:"مسح",exportBtn:"تصدير تقرير JSON",copyBtn:"نسخ الملخص",
+findTitle:"نتائج الفحوصات",findHint:"كل فحص بوزنه ودليله من ترويساتك وإصلاحه العملي. رتّب الإصلاحات من الأعلى وزناً أولاً.",
+fAll:"الكل",fFail:"الفاشلة",fWarn:"التحذيرات",fPass:"الناجحة",thCheck:"الفحص",thStatus:"الحالة",thEvidence:"الدليل من ترويساتك",thFix:"الإصلاح",
+cspTitle:"مستكشف توجيهات CSP",cspHint:"توجيهات سياسة أمان المحتوى كما هي في ترويساتك، مع تنبيه القيم الخطرة.",cookieTitle:"تدقيق الكوكيز",cookieHint:"كل Set-Cookie وأعلامها: Secure وHttpOnly وSameSite. القيم لا تُعرض ولا تُحفظ.",
+genTitle:"مولّد إعدادات التحصين",genHint:"ابنِ CSP وإعدادات خادمك من خياراتك الحقيقية، ثم انسخها. اختبر CSP أولاً بوضع Report-Only على موقعك قبل الفرض حتى لا تكسر صفحاتك.",
+serverLabel:"الخادم / المنصة",imgDomains:"نطاقات الصور الإضافية (img-src)",connectDomains:"نطاقات الاتصال API (connect-src)",scriptDomains:"نطاقات السكربتات (script-src)",frameAnc:"من يضمّن موقعك إطاراً (frame-ancestors)",styleDomains:"نطاقات الأنماط (style-src)",
+optNonce:"سكربتات بـ nonce بدل unsafe-inline",optPreload:"HSTS preload (قرار دائم — بحذر)",optCoep:"COEP require-corp (عزل صارم، قد يكسر موارد خارجية)",optInlineStyle:"السماح بأنماط inline (unsafe-inline للأنماط فقط)",optReport:"CSP بوضع Report-Only للتجربة الآمنة",optNoServer:"إخفاء بصمة الخادم (Server / X-Powered-By)",
+cspOutLabel:"سياسة CSP المولّدة",snippetLabel:"مقتطف الإعدادات الجاهز",copySnippet:"نسخ المقتطف",dlSnippet:"تنزيل المقتطف",testSnippet:"اختبر هذا المقتطف في المدقّق",
+histTitle:"سجل التدقيقات",histHint:"آخر التدقيقات على هذا الجهاز فقط (localStorage) — تتبّع تحسّن درجتك بعد كل إصلاح.",clearHist:"مسح السجل",
+logTitle:"سجل الأحداث",logHint:"أحداث حقيقية من جلستك الحالية.",
+footCredit:"صُنع بواسطة المبرمج مرتضى / Programmer Mortada — التحليل محلي على جهازك؛ أسئلة صابونة العامة فقط تُرسل لخادم صابونة.",contact:"تواصل",
+sabName:"صابونة AI",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو نتيجتك…",
+pass:"ناجح",warn:"تحذير",fail:"فاشل",info:"معلومة",missing:"غير موجودة",present:"موجودة",
+catTransport:"النقل وHSTS",catContent:"المحتوى وCSP",catFraming:"الإطارات والعزل",catPrivacy:"الخصوصية والبصمة",catCookies:"الكوكيز وCORS",
+noCsp:"لا توجد Content-Security-Policy في الترويسات — ولّد واحدة من قسم التحصين بالأسفل.",noCookies:"لا توجد Set-Cookie في هذه الاستجابة — طبيعي لصفحة ثابتة؛ دقّق استجابة تسجيل الدخول لفحص كوكيز الجلسة.",
+parsed:(n,s)=>`حُلّلت ${n} ترويسة${s?` — حالة الاستجابة ${s}`:""}. الدرجة محسوبة من هذه البيانات فقط.`,
+emptyIn:"الصق ترويسات حقيقية أولاً، أو جرّب أحد الأمثلة المُعلَّمة.",copied:"نُسخ بنجاح.",copyFail:"تعذّر النسخ — حدّد النص يدوياً.",
+nonceNote:"تنبيه nonce: القيمة في المقتطف عنصر نائب — يجب أن يولّد خادمك قيمة عشوائية جديدة لكل استجابة وتضعها في وسوم السكربت، وإلا كُسرت السكربتات أو صارت الحماية شكلية. الخوادم الثابتة (Nginx/Apache) لا تستطيع nonce وحدها. وpreload لا يفعّل نفسه: يلزم التقديم عبر hstspreload.org.",steps:"خطوات جلب الترويسات: ① من الطرفية: curl -I https://موقعك ② أو المتصفح: F12 ← Network ← حدّث الصفحة ← أول طلب ← Response Headers ③ اخفِ قيمة كوكي الجلسة (session=REDACTED) ثم الصق هنا واضغط دقّق الآن. اسم الموقع للسجل فقط ولا يفحص رابطاً.",sampleBadge:"بيانات مثال مُعلَّمة — ليست نتيجة موقعك؛ الصق ترويساتك الحقيقية",reportOnly:"Report-Only فقط — غير مفروضة، لا تمنع شيئاً بعد",noResults:"لا نتائج بهذا الفلتر.",chips:["ما هذا المشروع؟","اشرح نتيجتي","ما أخطر إصلاح؟","كيف أصلح CSP؟","كيف أجلب ترويسات موقعي؟"]},
+en:{title:"Security Headers & CSP Audit Studio",subtitle:"A real grade from your site's actual headers + ready hardening configs",credit:"Programmer Mortada / المبرمج مرتضى",
+dashTitle:"Dashboard",dashHint:"Indicators computed from the headers you paste: a transparent weighted score (pass = full weight, warn = half, fail = zero), updated instantly on every audit.",
+stPass:"Passed",stWarn:"Warnings",stFail:"Failed",stHeaders:"Headers parsed",grade:"Grade",
+inTitle:"Your site's real headers",inHint:"Paste the output of curl -I https://yoursite or the response headers from DevTools (Network → Response Headers). Analysis is fully local on your device — headers are never sent to a server.",
+corsNote:"Honestly: browsers block reading other sites' headers (CORS), so we do not claim a live URL scan — paste real headers from curl or DevTools for a full audit. Do not paste real passwords or session tokens; cookie values do not matter, only their flags.",
+siteLabel:"Site name (for history)",examplesLabel:"Try an example (labeled sample data)",exWeak:"Example: weak site",exWp:"Example: typical WordPress",exStrong:"Example: hardened site",
+headersLabel:"HTTP response headers",auditBtn:"Audit now",clearBtn:"Clear",exportBtn:"Export JSON report",copyBtn:"Copy summary",
+findTitle:"Check results",findHint:"Every check with its weight, evidence from your headers, and a practical fix. Fix the highest weights first.",
+fAll:"All",fFail:"Failed",fWarn:"Warnings",fPass:"Passed",thCheck:"Check",thStatus:"Status",thEvidence:"Evidence from your headers",thFix:"Fix",
+cspTitle:"CSP directive explorer",cspHint:"Your Content-Security-Policy directives as pasted, with dangerous values flagged.",cookieTitle:"Cookie audit",cookieHint:"Every Set-Cookie and its flags: Secure, HttpOnly, SameSite. Values are never shown or stored.",
+genTitle:"Hardening config generator",genHint:"Build a CSP and server config from your real choices, then copy it. Test CSP in Report-Only mode on your site before enforcing, so you do not break your pages.",
+serverLabel:"Server / platform",imgDomains:"Extra image hosts (img-src)",connectDomains:"API hosts (connect-src)",scriptDomains:"Script hosts (script-src)",frameAnc:"Who may frame you (frame-ancestors)",styleDomains:"Style hosts (style-src)",
+optNonce:"Nonce-based scripts instead of unsafe-inline",optPreload:"HSTS preload (permanent decision — careful)",optCoep:"COEP require-corp (strict isolation, may break external resources)",optInlineStyle:"Allow inline styles (unsafe-inline for styles only)",optReport:"CSP in Report-Only mode for safe testing",optNoServer:"Hide server fingerprint (Server / X-Powered-By)",
+cspOutLabel:"Generated CSP",snippetLabel:"Ready config snippet",copySnippet:"Copy snippet",dlSnippet:"Download snippet",testSnippet:"Audit this snippet",
+histTitle:"Audit history",histHint:"Recent audits on this device only (localStorage) — track your score after each fix.",clearHist:"Clear history",
+logTitle:"Event log",logHint:"Real events from your current session.",
+footCredit:"Built by Programmer Mortada / المبرمج مرتضى — analysis is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
+sabName:"Sabouna AI",send:"Send",askPh:"Ask Sabouna about the project or your result…",
+pass:"Pass",warn:"Warn",fail:"Fail",info:"Info",missing:"missing",present:"present",
+catTransport:"Transport & HSTS",catContent:"Content & CSP",catFraming:"Framing & isolation",catPrivacy:"Privacy & fingerprint",catCookies:"Cookies & CORS",
+noCsp:"No Content-Security-Policy in these headers — generate one in the hardening section below.",noCookies:"No Set-Cookie in this response — normal for a static page; audit a login response to check session cookies.",
+parsed:(n,s)=>`Parsed ${n} headers${s?` — response status ${s}`:""}. The score is computed from this data only.`,
+emptyIn:"Paste real headers first, or try a labeled example.",copied:"Copied.",copyFail:"Copy failed — select the text manually.",
+nonceNote:"Nonce warning: the snippet value is a placeholder — your server must generate a fresh random nonce per response and put it on script tags, otherwise scripts break or protection is cosmetic. Static servers (Nginx/Apache) cannot do nonces alone. Preload does not self-activate: submit via hstspreload.org.",steps:"Get your headers: ① terminal: curl -I https://yoursite ② or browser: F12 → Network → reload → first request → Response Headers ③ redact the session cookie value (session=REDACTED), paste here and press Audit now. The site name is only for history; it does not scan a URL.",sampleBadge:"Labeled sample data — not your site result; paste your real headers",reportOnly:"Report-Only only — not enforced, blocks nothing yet",noResults:"No results with this filter.",chips:["What is this project?","Explain my result","What is the top fix?","How do I fix CSP?","How do I get my site headers?"]}
+};
+const EXAMPLES={
+weak:`HTTP/1.1 200 OK
+Server: Apache/2.4.41 (Ubuntu)
+X-Powered-By: PHP/7.4.3
+Content-Type: text/html; charset=UTF-8
+Set-Cookie: PHPSESSID=abc123; path=/
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Cache-Control: public, max-age=3600`,
+wp:`HTTP/2 200
+server: nginx
+content-type: text/html; charset=UTF-8
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=31536000
+set-cookie: wordpress_logged_in_x=abc; path=/; HttpOnly
+link: <https://example.com/wp-json/>; rel="https://api.w.org/"`,
+strong:`HTTP/2 200
+content-type: text/html; charset=utf-8
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+content-security-policy: default-src 'self'; script-src 'self' 'nonce-REPLACEWITHRANDOMNONCE'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=()
+cross-origin-opener-policy: same-origin
+cross-origin-embedder-policy: require-corp
+cross-origin-resource-policy: same-origin
+cache-control: no-store
+set-cookie: session=abc; Path=/; Secure; HttpOnly; SameSite=Strict`};
+let state={headers:{},cookies:[],status:"",checks:[],score:null,filter:"all",site:"",sample:false,parseInfo:null};
+const MISS={ar:"غير موجودة",en:"missing"};
+const events=[];
+function logEv(ar,en){events.unshift({t:new Date(),ar,en});renderLog()}
+function renderLog(){$("#eventLog").innerHTML=events.slice(0,30).map(e=>`<div><b>${e.t.toLocaleTimeString(lang==="ar"?"ar":"en")}</b> ${esc(lang==="ar"?e.ar:e.en)}</div>`).join("")||`<div class="empty">—</div>`}
+function parseHeaders(text){
+  let h={},cookies=[],status="";
+  for(const raw0 of text.split(/\r\n|\r|\n/)){
+    let line=raw0.trim();if(!line)continue;
+    if(line.startsWith("> "))continue; /* curl -v request lines */
+    if(line.startsWith("< "))line=line.slice(2).trim();
+    if(/^HTTP\/[\d.]+\s+\d{3}\b/i.test(line)){
+      if(Object.keys(h).length||cookies.length){h={};cookies=[]} /* redirect chain: audit final response only */
+      status=line;continue}
+    const i=line.indexOf(":");if(i<1)continue;
+    const name=line.slice(0,i).trim().toLowerCase(),val=line.slice(i+1).trim();
+    if(!/^[!#$%&'*+\-.^_`|~0-9a-z]+$/.test(name))continue;
+    if(name==="set-cookie"){if(val)cookies.push(val);continue}
+    if(name==="strict-transport-security"&&h[name])continue; /* browsers use first STS */
+    if((name==="content-security-policy"||name==="content-security-policy-report-only")&&h[name]){h[name]=h[name]+"; "+val;continue}
+    h[name]=h[name]?h[name]+", "+val:val;
+  }
+  return{h,cookies,status};
+}
+function parseCSP(v){
+  const d={};if(!v)return d;
+  for(const part of v.split(";")){const t=part.trim().split(/\s+/).filter(Boolean);if(t.length&&!(t[0].toLowerCase() in d))d[t[0].toLowerCase()]=t.slice(1)}
+  return d;
+}
+function parseCookie(v){
+  const parts=v.split(";").map(s=>s.trim());const name=parts[0].includes("=")?(parts[0].split("=")[0]||"").trim():"(unnamed)";
+  const attrs={};for(const p of parts.slice(1)){const i=p.indexOf("=");if(i>0)attrs[p.slice(0,i).trim().toLowerCase()]=p.slice(i+1).trim();else attrs[p.toLowerCase()]=true}
+  return{name,attrs};
+}
+function audit(opts){opts=opts||{};
+  const text=$("#headersIn").value.trim();
+  if(!text){$("#parseMsg").textContent=T[lang].emptyIn;return}
+  const{h,cookies,status}=parseHeaders(text);
+  const count=Object.keys(h).length+cookies.length;
+  if(!count){$("#parseMsg").textContent=T[lang].emptyIn;return}
+  state.headers=h;state.cookies=cookies.map(parseCookie);state.status=status;state.site=$("#siteName").value.trim().slice(0,120);state.sample=!!opts.sample;state.parseInfo={count,status};
+  state.checks=runChecks(h,state.cookies);
+  const tot=state.checks.reduce((a,c)=>a+c.w,0);
+  const got=state.checks.reduce((a,c)=>a+(c.status==="pass"?c.w:c.status==="warn"?c.w/2:0),0);
+  state.score=tot?Math.round(got/tot*100):0;
+  $("#parseMsg").textContent=T[lang].parsed(count,status)+(state.sample?" — "+T[lang].sampleBadge:"");
+  logEv(`تدقيق ${state.site||"بدون اسم"}: الدرجة ${state.score}/100`,`Audit ${state.site||"(unnamed)"}: score ${state.score}/100`);
+  if(opts.save!==false)saveHistory();renderAll();
+}
+function runChecks(h,cookies){
+  const cspRaw=h["content-security-policy"]||"";
+  const reportOnly=h["content-security-policy-report-only"]||"";
+  const csp=parseCSP(cspRaw);
+  const scriptDefined=("script-src" in csp)||("default-src" in csp);
+  const scriptSrc=csp["script-src"]||csp["default-src"]||[];
+  const elemSrc=csp["script-src-elem"]||scriptSrc, attrSrc=csp["script-src-attr"]||scriptSrc;
+  const has=(arr,v)=>arr.some(x=>x.toLowerCase()===v);
+  const low=arr=>arr.map(x=>x.toLowerCase());
+  const strictDyn=has(scriptSrc,"'strict-dynamic'")&&low(scriptSrc).some(x=>x.startsWith("'nonce-")||x.startsWith("'sha"));
+  const C=[];
+  const add=(id,cat,w,status,ar,en,ev,fixAr,fixEn)=>C.push({id,cat,w,status,title:{ar,en},ev:typeof ev==="string"?ev.slice(0,220):ev,fix:{ar:fixAr,en:fixEn}});
+  // Transport
+  const hsts=h["strict-transport-security"]||"";
+  const maxAgeM=hsts.match(/max-age\s*=\s*"?(\d+)"?/i);
+  const maxAge=maxAgeM?+maxAgeM[1]:null;
+  const hstsValid=hsts&&maxAge!==null&&maxAge>0;
+  add("hsts","transport",12,!hstsValid?"fail":maxAge>=31536000?"pass":"warn","HSTS — فرض HTTPS","HSTS — force HTTPS",
+    hsts||MISS,"أضف Strict-Transport-Security: max-age=31536000; includeSubDomains (بعد التأكد أن كل النطاقات الفرعية HTTPS). max-age=0 يلغي HSTS.","Add Strict-Transport-Security: max-age=31536000; includeSubDomains (after confirming every subdomain serves HTTPS). max-age=0 disables HSTS.");
+  add("hsts-sub","transport",4,hstsValid&&/includesubdomains/i.test(hsts)?"pass":hstsValid?"warn":"fail","HSTS يشمل النطاقات الفرعية","HSTS covers subdomains",
+    hsts||MISS,"أضف includeSubDomains حتى لا تُهاجم النطاقات الفرعية عبر HTTP.","Add includeSubDomains so subdomains cannot be attacked over plain HTTP.");
+  add("upgrade","transport",4,"upgrade-insecure-requests" in csp?"pass":cspRaw?"warn":"fail","ترقية الطلبات غير الآمنة (CSP)","Upgrade insecure requests (CSP)",
+    "upgrade-insecure-requests" in csp?"upgrade-insecure-requests":MISS,"أضف upgrade-insecure-requests إلى CSP لترقية روابط http القديمة تلقائياً.","Add upgrade-insecure-requests to CSP to auto-upgrade legacy http subresources.");
+  // Content
+  add("csp","content",14,cspRaw?"pass":reportOnly?"warn":"fail","سياسة CSP مفروضة فعلياً","Enforced Content-Security-Policy",
+    cspRaw?cspRaw.slice(0,180):reportOnly?{ar:"Report-Only فقط — غير مفروضة، لا تمنع شيئاً بعد: "+reportOnly.slice(0,120),en:"Report-Only only — not enforced, blocks nothing yet: "+reportOnly.slice(0,120)}:MISS,
+    "ولّد CSP من قسم التحصين، ابدأ Report-Only لمراقبة التقارير، ثم افرضها بترويسة Content-Security-Policy — Report-Only وحدها لا تحمي.","Generate a CSP below, start Report-Only to watch reports, then enforce it via Content-Security-Policy — Report-Only alone protects nothing.");
+  const defSrc=csp["default-src"];
+  add("csp-default","content",6,defSrc&&defSrc.length&&!has(defSrc,"*")&&!has(defSrc,"https:")&&!has(defSrc,"http:")?"pass":cspRaw?"warn":"fail","default-src مقيّدة كأساس","Restrictive default-src baseline",
+    defSrc?defSrc.join(" "):MISS,"أضف default-src 'self' أساساً حتى لا تبقى أنواع موارد بلا قيد.","Add default-src 'self' as a baseline so no resource type is left unrestricted.");
+  const inlineBad=(has(elemSrc,"'unsafe-inline'")||has(attrSrc,"'unsafe-inline'"))&&!strictDyn;
+  add("csp-inline","content",10,!cspRaw||!scriptDefined?"fail":inlineBad?"fail":has(scriptSrc,"'unsafe-eval'")&&!has(scriptSrc,"'wasm-unsafe-eval'")?"warn":"pass","لا سكربتات inline خطرة في CSP","No dangerous inline scripts in CSP",
+    scriptDefined?("script-src "+scriptSrc.join(" ")+(csp["script-src-elem"]?" | script-src-elem "+elemSrc.join(" "):"")):MISS,
+    "عرّف script-src (أو default-src) واستبدل 'unsafe-inline' بـ nonce أو hash لكل سكربت، واحذف 'unsafe-eval'.","Define script-src (or default-src) and replace 'unsafe-inline' with a per-script nonce or hash; drop 'unsafe-eval'.");
+  const broad=low(scriptSrc).some(x=>["*","data:","https:","http:","blob:"].includes(x)||x.includes("://*")||x==="*." );
+  add("csp-wild","content",8,!cspRaw||!scriptDefined?"fail":broad&&!strictDyn?"fail":"pass","لا مصادر سكربت واسعة (* أو data: أو https:)","No broad script sources (*, data:, https:)",
+    scriptDefined?scriptSrc.join(" "):MISS,"قيّد script-src بنطاقاتك الفعلية فقط؛ * وdata: وhttps: تلغي حماية CSP تقريباً.","Restrict script-src to your real hosts; *, data: and https: nearly cancel CSP protection.");
+  const objSrc=csp["object-src"]||defSrc;
+  add("csp-object","content",5,objSrc&&(has(objSrc,"'none'")||has(objSrc,"'self'"))?"pass":cspRaw?"warn":"fail","object-src مقيّدة (منع الإضافات)","object-src restricted (block plugins)",
+    objSrc?objSrc.join(" "):MISS,"أضف object-src 'none' ما لم تحتج إضافات قديمة فعلاً.","Add object-src 'none' unless you truly need legacy plugins.");
+  const base=csp["base-uri"];
+  add("csp-base","content",5,base&&base.length&&!has(base,"*")&&!has(base,"https:")&&!has(base,"http:")&&!has(base,"data:")?"pass":base?"fail":cspRaw?"warn":"fail","base-uri مقيّدة (منع حقن وسم base)","base-uri restricted (block base-tag injection)",
+    base?base.join(" "):MISS,"أضف base-uri 'self' لمنع تحويل الروابط النسبية لخادم المهاجم.","Add base-uri 'self' to stop relative URLs being rebased to an attacker host.");
+  add("nosniff","content",8,/^nosniff$/i.test((h["x-content-type-options"]||"").trim())?"pass":"fail","X-Content-Type-Options: nosniff","X-Content-Type-Options: nosniff",
+    h["x-content-type-options"]||MISS,"أضف X-Content-Type-Options: nosniff لمنع تخمين نوع الملفات.","Add X-Content-Type-Options: nosniff to stop MIME sniffing.");
+  // Framing / isolation
+  const fa=csp["frame-ancestors"],xfo=(h["x-frame-options"]||"").toUpperCase();
+  const faBad=fa&&(!fa.length||has(fa,"*")||has(fa,"https:")||has(fa,"http:")||has(fa,"data:"));
+  add("framing","framing",9,faBad?"fail":fa?"pass":/DENY|SAMEORIGIN/.test(xfo)?"pass":xfo?"warn":"fail","حماية من التضمين الخادع (Clickjacking)","Clickjacking protection",
+    (fa?("frame-ancestors "+fa.join(" ")):"")+(xfo?(" X-Frame-Options: "+xfo):"")||MISS,
+    "أضف frame-ancestors 'self' (أو 'none') في CSP — هي تتجاوز X-Frame-Options في المتصفحات الحديثة، فلا تنقذها XFO إن كانت واسعة.","Add frame-ancestors 'self' (or 'none') in CSP — it overrides X-Frame-Options in modern browsers, so XFO cannot rescue a broad value.");
+  const coop=(h["cross-origin-opener-policy"]||"").trim().toLowerCase();
+  add("coop","framing",5,coop==="same-origin"?"pass":coop?"warn":"fail","COOP — عزل نافذة التصفح","COOP — opener isolation",
+    h["cross-origin-opener-policy"]||MISS,"أضف Cross-Origin-Opener-Policy: same-origin لعزل نافذتك عن النوافذ الخبيثة (انتبه لنوافذ OAuth المنبثقة).","Add Cross-Origin-Opener-Policy: same-origin to isolate your window from hostile openers (mind OAuth popups).");
+  const coep=(h["cross-origin-embedder-policy"]||"").trim().toLowerCase();
+  add("coep","framing",4,["require-corp","credentialless"].includes(coep)?"pass":"warn","COEP — عزل التضمين عبر المواقع","COEP — cross-origin embedder isolation",
+    h["cross-origin-embedder-policy"]||MISS,"أضف Cross-Origin-Embedder-Policy: require-corp للعزل الكامل — قد يكسر موارد خارجية بلا CORP/CORS فاختبره.","Add Cross-Origin-Embedder-Policy: require-corp for full isolation — it can break external resources without CORP/CORS, so test it.");
+  const corp=(h["cross-origin-resource-policy"]||"").trim().toLowerCase();
+  add("corp","framing",4,corp==="same-origin"?"pass":corp==="same-site"?"warn":corp?"fail":"warn","CORP — حماية مواردك من التضمين","CORP — resource embedding guard",
+    h["cross-origin-resource-policy"]||MISS,"أضف Cross-Origin-Resource-Policy: same-origin إن لم تُضمَّن مواردك في مواقع أخرى؛ cross-origin تفتحها للكل.","Add Cross-Origin-Resource-Policy: same-origin if other sites should not embed your resources; cross-origin opens them to everyone.");
+  // Privacy
+  const rp=(h["referrer-policy"]||"").toLowerCase().split(",").pop().trim();
+  add("referrer","privacy",6,["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"].includes(rp)?"pass":rp?"warn":"fail","Referrer-Policy آمنة","Safe Referrer-Policy",
+    h["referrer-policy"]||MISS,"استخدم Referrer-Policy: strict-origin-when-cross-origin أو no-referrer حتى لا تتسرب روابطك الداخلية.","Use Referrer-Policy: strict-origin-when-cross-origin or no-referrer so internal URLs do not leak.");
+  const pp=h["permissions-policy"]||"";
+  const ppOpen=/(camera|microphone|geolocation|payment|usb|display-capture)\s*=\s*\*/i.test(pp);
+  add("permissions","privacy",6,pp&&!ppOpen?"pass":pp?"fail":"warn","Permissions-Policy (كاميرا/مايك/موقع)","Permissions-Policy (camera/mic/location)",
+    pp||MISS,"أضف Permissions-Policy: camera=(), microphone=(), geolocation=() لتعطيل ما لا تستخدمه؛ =* تفتحها لكل موقع مضمّن.","Add Permissions-Policy: camera=(), microphone=(), geolocation=() to disable what you do not use; =* opens them to every embedder.");
+  const fpKeys=["server","x-powered-by","x-aspnet-version","x-aspnetmvc-version","x-generator","x-drupal-cache","x-runtime"];
+  const fp=fpKeys.map(k=>h[k]).filter(Boolean).join(" · ");
+  const fpVer=/\d+\.\d+/.test(fp);
+  add("fingerprint","privacy",5,!fp?"pass":fpVer?"fail":"warn","إخفاء بصمة الخادم وإصداره","Hide server fingerprint & version",
+    fp||MISS,"احذف/عمّم Server وX-Powered-By وأمثالها — الإصدار الدقيق يساعد المهاجم على اختيار ثغرة جاهزة.","Remove/generalize Server, X-Powered-By and similar — an exact version helps attackers pick a ready exploit.");
+  add("xss-legacy","privacy",2,!h["x-xss-protection"]||/^0/.test(h["x-xss-protection"].trim())?"pass":"warn","X-XSS-Protection القديمة معطّلة","Legacy X-XSS-Protection disabled",
+    h["x-xss-protection"]||MISS,"المتصفحات الحديثة ألغتها وقد تسبب ثغرات؛ احذفها أو اجعلها 0 واعتمد على CSP.","Modern browsers dropped it and it can cause issues; remove it or set 0 and rely on CSP.");
+  // Cookies & CORS
+  const flag=(c,n)=>n in c.attrs&&String(c.attrs[n]).toLowerCase()!=="false";
+  if(cookies.length){
+    const badSecure=cookies.filter(c=>!flag(c,"secure")||(c.name.startsWith("__Host-")&&(c.attrs.path!=="/"||"domain" in c.attrs))||(c.name.startsWith("__Secure-")&&!flag(c,"secure")));
+    const noHttp=cookies.filter(c=>!flag(c,"httponly"));
+    const sameState=c=>{const v=String(c.attrs.samesite||"").toLowerCase();return["strict","lax"].includes(v)?"ok":v==="none"?(flag(c,"secure")?"open":"invalid"):"missing"};
+    const badSame=cookies.filter(c=>sameState(c)!=="ok");
+    add("cookie-secure","cookies",8,badSecure.length?"fail":"pass","كل الكوكيز Secure (وبادئات __Host- سليمة)","All cookies Secure (valid __Host- prefixes)",
+      badSecure.length?badSecure.map(c=>c.name).join(", "):cookies.map(c=>c.name).join(", "),
+      "أضف Secure لكل كوكي حتى لا تُرسل عبر HTTP أبداً؛ __Host- تتطلب Secure وPath=/ وبلا Domain.","Add Secure to every cookie so it is never sent over HTTP; __Host- requires Secure, Path=/ and no Domain.");
+    add("cookie-httponly","cookies",6,noHttp.length?"warn":"pass","كوكيز الجلسة HttpOnly","Session cookies HttpOnly",
+      noHttp.length?noHttp.map(c=>c.name).join(", "):cookies.map(c=>c.name).join(", "),
+      "أضف HttpOnly لكوكيز الجلسة حتى لا يقرأها JavaScript عند أي XSS (كوكيز تحتاجها الواجهة فعلاً استثناء واعٍ).","Add HttpOnly to session cookies so JavaScript cannot read them during an XSS (cookies the UI truly needs are a conscious exception).");
+    add("cookie-samesite","cookies",6,badSame.length?"warn":"pass","SameSite ضد CSRF","SameSite against CSRF",
+      cookies.map(c=>c.name+"="+(c.attrs.samesite||"—")).join(", "),
+      "أضف SameSite=Lax (أو Strict للجلسات الحساسة). None تفتح الكوكي عبر المواقع وتتطلب Secure وإلا رفضها المتصفح.","Add SameSite=Lax (or Strict for sensitive sessions). None opens the cookie cross-site and requires Secure or browsers reject it.");
+  }else{
+    add("cookie-none","cookies",0,"info","لا كوكيز في هذه الاستجابة","No cookies in this response","Set-Cookie: —",
+      "دقّق استجابة تسجيل الدخول لفحص كوكيز الجلسة فعلياً.","Audit a login response to actually check session cookies.");
+  }
+  const acao=(h["access-control-allow-origin"]||"").trim(),acac=/^true$/i.test((h["access-control-allow-credentials"]||"").trim());
+  const acaoTokens=acao.split(/[,\s]+/).filter(Boolean);
+  const corsBad=(acaoTokens.includes("*")||acaoTokens.includes("null"))&&acac;
+  add("cors","cookies",8,corsBad?"fail":acaoTokens.includes("*")||acaoTokens.includes("null")?"warn":"pass","CORS لا يفتح بياناتك للكل","CORS does not open your data to everyone",
+    acao?`Access-Control-Allow-Origin: ${acao}${acac?" + credentials":""}`:MISS,
+    "لا تجمع * أو null مع Allow-Credentials؛ اعكس نطاقات موثوقة محددة فقط وأضف Vary: Origin.","Never combine * or null with Allow-Credentials; reflect specific trusted origins only and add Vary: Origin.");
+  const ccTokens=(h["cache-control"]||"").toLowerCase().split(/[,\s]+/).filter(Boolean);
+  add("cache","privacy",4,ccTokens.includes("no-store")||ccTokens.includes("private")?"pass":"warn","Cache-Control للصفحات الحساسة","Cache-Control for sensitive pages",
+    h["cache-control"]||MISS,"للصفحات بعد تسجيل الدخول: Cache-Control: no-store حتى لا تبقى على أجهزة مشتركة (الصفحات الثابتة العامة استثناء).","For post-login pages use Cache-Control: no-store so they do not linger on shared devices (public static pages excepted).");
+  return C;
+}
+function gradeOf(s){return s>=95?"A+":s>=85?"A":s>=75?"B":s>=65?"C":s>=50?"D":"F"}
+function renderAll(){
+  const t=T[lang],checks=state.checks;
+  const pass=checks.filter(c=>c.status==="pass").length,warn=checks.filter(c=>c.status==="warn").length,fail=checks.filter(c=>c.status==="fail").length;
+  $("#stPass").textContent=pass;$("#stWarn").textContent=warn;$("#stFail").textContent=fail;
+  $("#stHeaders").textContent=Object.keys(state.headers).length+state.cookies.length;
+  const s=state.score;
+  $("#scoreNum").textContent=s===null?"—":s;
+  $("#gradeTxt").textContent=s===null?"":t.grade+" "+gradeOf(s)+" / 100";
+  const sb=$("#sampleBadge");sb.hidden=!state.sample;sb.textContent=t.sampleBadge;
+  if(state.parseInfo)$("#parseMsg").textContent=t.parsed(state.parseInfo.count,state.parseInfo.status)+(state.sample?" — "+t.sampleBadge:"");
+  $("#scoreRing").style.strokeDashoffset=s===null?490:490-(490*s/100);
+  const cats=[["transport",t.catTransport],["content",t.catContent],["framing",t.catFraming],["privacy",t.catPrivacy],["cookies",t.catCookies]];
+  $("#catBars").innerHTML=cats.map(([k,name])=>{
+    const cs=checks.filter(c=>c.cat===k&&c.w>0);const tot=cs.reduce((a,c)=>a+c.w,0);
+    const got=cs.reduce((a,c)=>a+(c.status==="pass"?c.w:c.status==="warn"?c.w/2:0),0);
+    const pct=tot?Math.round(got/tot*100):0;
+    return `<div class="barRow"><span>${name}</span><div class="bar"><i style="width:${pct}%"></i></div><b>${tot?pct+"%":"—"}</b></div>`;
+  }).join("");
+  const rows=checks.filter(c=>state.filter==="all"||c.status===state.filter)
+    .sort((a,b)=>({fail:0,warn:1,info:2,pass:3}[a.status]-{fail:0,warn:1,info:2,pass:3}[b.status])||b.w-a.w);
+  $("#findBody").innerHTML=rows.map(c=>`<tr><td><b>${esc(c.title[lang])}</b><br><span class="mono">${c.id} · w=${c.w}</span></td>
+    <td><span class="pill ${c.status}">${t[c.status]}</span></td><td class="mono">${esc(typeof c.ev==="string"?c.ev:c.ev[lang])}</td><td>${esc(c.fix[lang])}</td></tr>`).join("")
+    ||`<tr><td colspan="4" class="empty">${checks.length?t.noResults:"—"}</td></tr>`;
+  renderCSP();renderCookies();renderHistory();renderLog();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function renderCSP(){
+  const enforced=state.headers["content-security-policy"]||"";
+  const raw=enforced||state.headers["content-security-policy-report-only"]||"";
+  const d=parseCSP(raw);
+  if(!raw||!Object.keys(d).length){$("#cspBox").innerHTML=`<div class="empty">${T[lang].noCsp}</div>`;return}
+  const danger=(dir,v)=>["script-src","script-src-elem","script-src-attr","default-src"].includes(dir)&&["'unsafe-inline'","'unsafe-eval'","*","data:","https:","http:","blob:"].includes(v.toLowerCase());
+  $("#cspBox").innerHTML=(enforced?"":`<div class="note" style="margin-bottom:10px">${T[lang].reportOnly}</div>`)+`<div style="overflow:auto"><table><tbody>${Object.entries(d).map(([k,vs])=>
+    `<tr><td class="mono"><b>${esc(k)}</b></td><td class="mono">${vs.map(v=>danger(k,v)?`<span class="bad"><b>${esc(v)}</b></span>`:esc(v)).join(" ")||"—"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderCookies(){
+  if(!state.cookies.length){$("#cookieBox").innerHTML=`<div class="empty">${T[lang].noCookies}</div>`;return}
+  const yn=(ok,label)=>`<span class="pill ${ok?"pass":"fail"}">${label}</span>`;
+  const fl=(c,n)=>n in c.attrs&&String(c.attrs[n]).toLowerCase()!=="false";
+  $("#cookieBox").innerHTML=`<div style="overflow:auto"><table><thead><tr><th>الكوكي | Cookie</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr></thead><tbody>${
+    state.cookies.map(c=>{const sv=String(c.attrs.samesite||"").toLowerCase();const sok=["strict","lax"].includes(sv);return `<tr><td class="mono"><b>${esc(c.name)}</b></td><td>${yn(fl(c,"secure"),fl(c,"secure")?"✓":"✗")}</td><td>${yn(fl(c,"httponly"),fl(c,"httponly")?"✓":"✗")}</td><td>${c.attrs.samesite?`<span class="pill ${sok?"pass":"warn"}">${esc(c.attrs.samesite)}</span>`:`<span class="pill warn">—</span>`}</td></tr>`}).join("")
+  }</tbody></table></div>`;
+}
+/* Generator */
+let rejectedHosts=[];
+function cleanHosts(v,allowKeywords){const out=[];for(const tok of v.split(/[\s,]+/).filter(Boolean)){
+  const t=tok.trim();
+  if(allowKeywords&&(t==="self"||t==="'self'")){out.push("'self'");continue}
+  if(allowKeywords&&(t==="none"||t==="'none'")){out.push("'none'");continue}
+  if(/^(\*\.)?[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+(:\d{1,5})?$/.test(t))out.push(t);
+  else rejectedHosts.push(t);}
+  return [...new Set(out)].join(" ")}
+function buildCSP(){
+  rejectedHosts=[];const img=cleanHosts($("#imgDom").value),conn=cleanHosts($("#connDom").value),scr=cleanHosts($("#scriptDom").value),
+        sty=cleanHosts($("#styleDom").value),fa=cleanHosts($("#frameAnc").value,true)||"'self'";
+  const parts=[`default-src 'self'`,
+    `script-src 'self'${$("#optNonce").checked?" 'nonce-REPLACEWITHRANDOMNONCE'":""}${scr?" "+scr:""}`,
+    `style-src 'self'${$("#optInlineStyle").checked?" 'unsafe-inline'":""}${sty?" "+sty:""}`,
+    `img-src 'self' data:${img?" "+img:""}`,
+    `font-src 'self' data:`,
+    `connect-src 'self'${conn?" "+conn:""}`,
+    `object-src 'none'`,`base-uri 'self'`,`form-action 'self'`,`frame-ancestors ${fa}`,`upgrade-insecure-requests`];
+  if($("#optReport").checked)parts.push("report-uri /csp-report");
+  return parts.join("; ");
+}
+function headerPairs(){
+  const cspName=$("#optReport").checked?"Content-Security-Policy-Report-Only":"Content-Security-Policy";
+  const p=[[cspName,buildCSP()],
+    ["Strict-Transport-Security","max-age=31536000; includeSubDomains"+($("#optPreload").checked?"; preload":"")],
+    ["X-Content-Type-Options","nosniff"],
+    ["Referrer-Policy","strict-origin-when-cross-origin"],
+    ["Permissions-Policy","camera=(), microphone=(), geolocation=(), payment=()"],
+    ["Cross-Origin-Opener-Policy","same-origin"],["Cross-Origin-Resource-Policy","same-origin"]];
+  if($("#optCoep").checked)p.push(["Cross-Origin-Embedder-Policy","require-corp"]);
+  const faVal=cleanHosts($("#frameAnc").value,true)||"'self'";
+  if(faVal==="'none'")p.splice(3,0,["X-Frame-Options","DENY"]);
+  else if(faVal==="'self'")p.splice(3,0,["X-Frame-Options","SAMEORIGIN"]);
+  return p;
+}
+function buildSnippet(){
+  const p=headerPairs(),srv=$("#serverSel").value;let out="";
+  if(srv==="nginx"){out="# nginx — inside server {} (HTTPS only)\n"+p.map(([k,v])=>`add_header ${k} "${v}" always;`).join("\n");
+    if($("#optNoServer").checked)out+="\nserver_tokens off; # hide nginx version";}
+  else if(srv==="apache"){out="# Apache .htaccess / vhost (mod_headers)\n<IfModule mod_headers.c>\n"+p.map(([k,v])=>`  Header always set ${k} "${v}"`).join("\n")+"\n</IfModule>";
+    if($("#optNoServer").checked)out+="\n# Hide version: put ServerTokens Prod + ServerSignature Off in server/vhost config ONLY (not .htaccess — causes 500)";}
+  else if(srv==="express"){out="// Express — set headers middleware (or use helmet with these values)\napp.use((req,res,next)=>{\n"+p.map(([k,v])=>`  res.setHeader(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join("\n")+"\n  next();\n});";
+    if($("#optNoServer").checked)out+="\napp.disable('x-powered-by');";}
+  else if(srv==="next"){out="// next.config.js\nconst securityHeaders = [\n"+p.map(([k,v])=>`  { key: ${JSON.stringify(k)}, value: ${JSON.stringify(v)} },`).join("\n")+"\n];\nmodule.exports = { "+($("#optNoServer").checked?"poweredByHeader: false, ":"")+"async headers(){ return [{ source: '/:path*', headers: securityHeaders }]; } };";}
+  else if(srv==="cloudflare"){out="// Cloudflare Worker — add headers to the origin response\nexport default { async fetch(req, env, ctx){\n  const res = await fetch(req);\n  const out = new Response(res.body, res);\n"+p.map(([k,v])=>`  out.headers.set(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join("\n")+($("#optNoServer").checked?"\n  out.headers.delete('Server'); out.headers.delete('X-Powered-By');":"")+"\n  return out;\n}};";}
+  else out=p.map(([k,v])=>`${k}: ${v}`).join("\n");
+  return out;
+}
+function renderGen(){$("#cspOut").textContent=buildCSP();$("#snippetOut").textContent=buildSnippet();
+  if(rejectedHosts.length)$("#genMsg").textContent=(lang==="ar"?"رُفضت رموز غير صالحة/خطرة من حقول النطاقات: ":"Rejected invalid/dangerous tokens from host fields: ")+rejectedHosts.join(" ");
+  else if($("#genMsg").dataset.keep!=="1")$("#genMsg").textContent="";}
+/* History */
+function loadHist(){try{const v=JSON.parse(store.get("shcs-history")||"[]");return Array.isArray(v)?v.filter(x=>x&&typeof x.score==="number"&&typeof x.site==="string"):[]}catch(e){return[]}}
+function saveHistory(){
+  if(state.score===null)return;
+  const hist=loadHist();if(hist[0]&&hist[0].site===(state.site||"—")&&hist[0].score===state.score)return;
+  hist.unshift({site:state.site||"—",score:state.score,grade:gradeOf(state.score),at:Date.now()});
+  store.set("shcs-history",JSON.stringify(hist.slice(0,30)));
+}
+function renderHistory(){
+  const hist=loadHist();
+  $("#trend").innerHTML=hist.slice(0,20).reverse().map(h=>`<i style="height:${Math.max(6,h.score)}%" title="${esc(h.site)} ${h.score}"></i>`).join("")||`<div class="empty">—</div>`;
+  $("#histList").innerHTML=hist.slice(0,10).map(h=>`<div><b>${esc(h.score)}/100 (${esc(h.grade||"")})</b> ${esc(h.site)} · ${new Date(h.at).toLocaleString(lang==="ar"?"ar":"en")}</div>`).join("");
+}
+/* Actions */
+$("#auditBtn").onclick=audit;
+$("#clearBtn").onclick=()=>{$("#headersIn").value="";$("#siteName").value="";$("#parseMsg").textContent="";
+  state={headers:{},cookies:[],status:"",checks:[],score:null,filter:state.filter,site:"",sample:false,parseInfo:null};
+  renderAll();logEv("مُسح الإدخال والنتائج","Input and results cleared")};
+$$("[data-ex]").forEach(b=>b.onclick=()=>{
+  $("#headersIn").value=EXAMPLES[b.dataset.ex];
+  $("#siteName").value=(lang==="ar"?"مثال-":"example-")+(b.dataset.ex==="weak"?(lang==="ar"?"ضعيف":"weak"):b.dataset.ex==="wp"?(lang==="ar"?"ووردبريس":"wordpress"):(lang==="ar"?"مُحصَّن":"hardened"))+" (sample)";
+  audit({sample:true,save:false});
+});
+function markFilter(){$$("#filterRow .chip").forEach(b=>{const on=b.dataset.f===state.filter;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))})}
+$$("#filterRow .chip").forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;markFilter();renderAll()});
+["serverSel","imgDom","connDom","scriptDom","frameAnc","styleDom","optNonce","optPreload","optCoep","optInlineStyle","optReport","optNoServer"]
+  .forEach(id=>$("#"+id).addEventListener("input",renderGen));
+async function copyText(txt,msgEl){try{await navigator.clipboard.writeText(txt);msgEl.textContent=T[lang].copied}catch(e){msgEl.textContent=T[lang].copyFail}}
+$("#copySnippet").onclick=()=>copyText($("#snippetOut").textContent,$("#genMsg"));
+$("#downloadSnippet").onclick=()=>{
+  const ext={nginx:"nginx-security-headers.conf",apache:".htaccess",express:"security-headers.js",next:"next.config.js",cloudflare:"worker.js",raw:"security-headers.txt"}[$("#serverSel").value];
+  download(ext,$("#snippetOut").textContent,"text/plain");logEv("نُزّل مقتطف التحصين","Hardening snippet downloaded");
+};
+$("#testSnippet").onclick=()=>{
+  $("#headersIn").value="HTTP/2 200\n"+headerPairs().map(([k,v])=>`${k}: ${v}`).join("\n");
+  $("#siteName").value=lang==="ar"?"مقتطف التحصين المولّد (ليس موقعك بعد)":"generated hardening snippet (not your site yet)";
+  audit({sample:true,save:false});window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+};
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("#exportBtn").onclick=()=>{
+  if(state.score===null){$("#parseMsg").textContent=T[lang].emptyIn;return}
+  download("security-headers-report.json",JSON.stringify({site:state.site,score:state.score,grade:gradeOf(state.score),status:state.status,
+    checks:state.checks.map(c=>({id:c.id,category:c.cat,weight:c.w,status:c.status,title:c.title[lang],evidence:c.ev,fix:c.fix[lang]})),
+    cookies:state.cookies.map(c=>({name:c.name,secure:"secure" in c.attrs,httpOnly:"httponly" in c.attrs,sameSite:c.attrs.samesite||null})),
+    generatedBy:"Security Headers & CSP Audit Studio — Programmer Mortada / المبرمج مرتضى",at:new Date().toISOString()},null,2),"application/json");
+  logEv("صُدّر تقرير JSON","JSON report exported");
+};
+$("#copyBtn").onclick=()=>{
+  if(state.score===null){$("#parseMsg").textContent=T[lang].emptyIn;return}
+  const fails=state.checks.filter(c=>c.status==="fail").map(c=>"- "+c.title[lang]).join("\n");
+  copyText(`${state.site||"Site"}: ${state.score}/100 (${gradeOf(state.score)})\n${lang==="ar"?"الفاشلة":"Failed"}:\n${fails||"—"}\nSecurity Headers & CSP Audit Studio — Programmer Mortada`,$("#parseMsg"));
+};
+$("#clearHist").onclick=()=>{store.del("shcs-history");renderHistory();logEv("مُسح سجل التدقيقات","Audit history cleared")};
+/* Language */
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $$("[data-i18n]").forEach(el=>{const v=T[lang][el.dataset.i18n];if(typeof v==="string")el.textContent=v});
+  $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("#sabInput").placeholder=T[lang].askPh;
+  $("#sabChips").innerHTML=T[lang].chips.map(c=>`<button class="chip">${c}</button>`).join("");
+  $$("#sabChips .chip").forEach(b=>b.onclick=()=>askSabouna(b.textContent));
+  markFilter();renderAll();renderGen();
+}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";store.set("shcs-lang",lang);applyLang()};
+/* Sabouna eyes follow pointer/touch */
+const sabBtn=$("#sabBtn"),sabPanel=$("#sabPanel");
+function moveEyes(x,y){const r=sabBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,m=Math.min(4,d/40);
+  $$("#sabBtn .pupil").forEach(p=>p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`)}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+sabBtn.onclick=()=>{sabPanel.hidden=!sabPanel.hidden;sabBtn.setAttribute("aria-expanded",String(!sabPanel.hidden));
+  if(!sabPanel.hidden&&!$("#sabMsgs").children.length)sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع، أو نتيجتك، أو أخطر إصلاح عندك.":"Hi! I am Sabouna AI 🔴 Ask me about the project, your result, or your top fix.")};
+$("#sabClose").onclick=()=>{sabPanel.hidden=true;sabBtn.setAttribute("aria-expanded","false")};
+function sabSay(txt,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=txt;$("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d}
+const sabHistory=[];
+function localAnswer(q){
+  const s=q.toLowerCase(),ar=lang==="ar";
+  const top=state.checks.filter(c=>c.status==="fail").sort((a,b)=>b.w-a.w)[0];
+  if(/من صنع|من صمم|who (made|built|created)|المبرمج/.test(s))
+    return ar?"صنعني وصنع هذا المشروع المبرمج مرتضى (Programmer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Programmer Mortada (المبرمج مرتضى). I am Sabouna AI, the project assistant.";
+  if(/نتيج|درج|score|result|grade|تقدير/.test(s)){
+    if(state.score===null)return ar?"لم تدقّق بعد — الصق ترويسات موقعك أو جرّب مثالاً وستظهر درجتك في لوحة التحكم.":"No audit yet — paste your headers or try an example and your score will appear in the dashboard.";
+    const f=state.checks.filter(c=>c.status==="fail").length,w=state.checks.filter(c=>c.status==="warn").length,p=state.checks.filter(c=>c.status==="pass").length;
+    return ar?`${state.sample?"هذه نتيجة بيانات المثال المُعلَّمة، لا موقعك. ":""}نتيجتك الحالية ${state.score}/100 (تقدير ${gradeOf(state.score)}): ${p} ناجح، ${w} تحذير، ${f} فاشل.${top?` أخطر إصلاح: ${top.title.ar} — ${top.fix.ar}`:" لا فحوصات فاشلة، أحسنت!"}`
+             :`${state.sample?"This is the labeled sample data, not your site. ":""}Your current result is ${state.score}/100 (grade ${gradeOf(state.score)}): ${p} passed, ${w} warnings, ${f} failed.${top?` Top fix: ${top.title.en} — ${top.fix.en}`:" No failed checks, well done!"}`;
+  }
+  if(/أخطر|اهم|أهم|top fix|worst|priority|اولوية|أولوية/.test(s)){
+    if(state.score===null)return ar?"لم تدقّق بعد — الصق ترويسات موقعك أولاً.":"No audit yet — paste your headers first.";
+    if(!top)return ar?"لا يوجد فحص فاشل حالياً — راجع التحذيرات في جدول النتائج لرفع الدرجة أكثر.":"No failed check right now — review the warnings in the results table to raise the score further.";
+    return ar?`أخطر إصلاح (وزن ${top.w}): ${top.title.ar}. الدليل: ${top.ev}. الإصلاح: ${top.fix.ar}`
+             :`Top fix (weight ${top.w}): ${top.title.en}. Evidence: ${top.ev}. Fix: ${top.fix.en}`;
+  }
+  if(/csp|سياسة أمان|content.security/.test(s))
+    return ar?"CSP تخبر المتصفح من أين يسمح بتحميل السكربتات والأنماط والصور، فتوقف أغلب XSS. ولّد سياستك من قسم التحصين بالأسفل، ابدأ بوضع Report-Only، راقب التقارير، ثم افرضها. تجنّب 'unsafe-inline' للسكربتات واستخدم nonce."
+             :"CSP tells the browser where scripts, styles and images may load from, stopping most XSS. Generate yours in the hardening section, start in Report-Only, watch reports, then enforce. Avoid 'unsafe-inline' for scripts; use a nonce.";
+  if(/hsts|https|نقل/.test(s))
+    return ar?"HSTS يجبر المتصفح على HTTPS فقط لموقعك، فيمنع هجمات تخفيض الاتصال. القيمة الموصى بها: max-age=31536000; includeSubDomains — ولا تضف preload إلا وأنت متأكد تماماً، لأنه شبه دائم."
+             :"HSTS forces browsers to use HTTPS only for your site, blocking downgrade attacks. Recommended: max-age=31536000; includeSubDomains — only add preload when fully sure, it is near-permanent.";
+  if(/cookie|كوكي/.test(s))
+    return ar?`كوكيزك في هذا التدقيق: ${state.cookies.length}. القاعدة: Secure دائماً، HttpOnly لكوكيز الجلسة، SameSite=Lax أو Strict ضد CSRF. التفاصيل في بطاقة تدقيق الكوكيز.`
+             :`Cookies in this audit: ${state.cookies.length}. Rule: always Secure, HttpOnly for session cookies, SameSite=Lax or Strict against CSRF. Details are in the cookie audit card.`;
+  if(/اجلب|أجلب|كيف.*ترويس|get.*header|curl|devtools|أدوات المطور/.test(s))
+    return ar?"من الطرفية: curl -I https://موقعك ثم الصق الناتج هنا. أو من المتصفح: F12 ← Network ← حدّث الصفحة ← اضغط أول طلب ← Response Headers وانسخها. المتصفح يمنعنا من قراءة ترويسات موقعك مباشرة (CORS) لذلك اللصق هو الطريق الصادق."
+             :"From a terminal: curl -I https://yoursite and paste the output here. Or in the browser: F12 → Network → reload → click the first request → copy Response Headers. Browsers block us reading your headers directly (CORS), so pasting is the honest route.";
+  if(/ما هذا|شنو|what is|المشروع|project|كيف.*استخدم|how.*use/.test(s))
+    return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع الذي صنعه المبرمج مرتضى. المشروع يدقّق ترويسات أمان موقعك الحقيقية (HSTS وCSP والكوكيز وCORS والعزل) بدرجة شفافة مثل Mozilla Observatory وSecurityHeaders.com الأمريكية/الأوروبية، ويولّد إعدادات تحصين جاهزة لخادمك — بالعربي والإنجليزي، والتحليل محلي على جهازك."
+             :"I am Sabouna AI 🔴, assistant of this project built by Programmer Mortada. It audits your site's real security headers (HSTS, CSP, cookies, CORS, isolation) with a transparent grade like the US/EU Mozilla Observatory and SecurityHeaders.com, and generates ready hardening configs for your server — in Arabic and English, analyzed locally on your device.";
+  return null;
+}
+async function askSabouna(q){
+  q=(q||"").trim();if(!q)return;
+  sabSay(q,true);$("#sabInput").value="";
+  const local=localAnswer(q);
+  if(local){sabSay(local);sabHistory.push({role:"user",content:q},{role:"assistant",content:local});return}
+  const typing=sabSay(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");typing.classList.add("typing");
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),45000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{signal:ctl.signal,
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:q,project:"security-headers-csp-studio",lang,history:sabHistory.slice(-10)})});
+    const data=await res.json().catch(()=>({}));
+    typing.remove();
+    if(res.ok&&data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply})}
+    else sabSay(data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة الآن. أسئلة المشروع ونتيجتك أجيب عنها محلياً فوراً.":"Sorry, Sabouna's general service is unavailable right now. Project and result questions I answer locally instantly."));
+  }catch(e){typing.remove();sabSay(lang==="ar"?"عذراً، تعذّر الاتصال بخدمة صابونة العامة الآن. أسئلة المشروع ونتيجتك أجيب عنها محلياً فوراً.":"Sorry, I could not reach Sabouna's general service right now. Project and result questions I answer locally instantly.")}
+}
+$("#sabSend").onclick=()=>askSabouna($("#sabInput").value);
+$("#sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSabouna(e.target.value)});
+/* Init: labeled weak example so the dashboard is alive, user replaces with real headers */
+applyLang();
+$("#headersIn").value=EXAMPLES.weak;
+$("#siteName").value=(lang==="ar"?"مثال-ضعيف":"example-weak")+" (sample)";
+audit({sample:true,save:false});
+logEv("فُتح الاستوديو وحُمّل مثال ضعيف مُعلَّم — الصق ترويساتك الحقيقية","Studio opened with a labeled weak example — paste your real headers");
+</script>
+</body>
+</html>
