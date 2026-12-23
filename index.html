@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>استوديو تدقيق ترويسات الأمان وCSP | Security Headers &amp; CSP Audit Studio — المبرمج مرتضى</title>
-<meta name="description" content="دقّق ترويسات أمان موقعك الحقيقية: HSTS وCSP والكوكيز وCORS، درجة شفافة وإعدادات تحصين جاهزة. Audit real HTTP security headers and CSP with a transparent score. Programmer Mortada.">
+<title>استوديو تدقيق ترويسات الأمان وCSP | Security Headers &amp; CSP Audit Studio — المطور مرتضى</title>
+<meta name="description" content="دقّق ترويسات أمان موقعك الحقيقية: HSTS وCSP والكوكيز وCORS، درجة شفافة وإعدادات تحصين جاهزة. Audit real HTTP security headers and CSP with a transparent score. Developer Mortada.">
 <style>
 :root{--bg:#070b18;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f5ff;--mut:#a7b2d4;--acc:#38e1ff;--acc2:#8b5cff;--ok:#2ee6a8;--warn:#ffc24d;--bad:#ff5d73;--red:#e8262d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -274,7 +274,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let lang=store.get("shcs-lang")==="en"?"en":"ar";
 const T={
-ar:{title:"استوديو تدقيق ترويسات الأمان وCSP",subtitle:"درجة حقيقية من ترويسات موقعك الفعلية + إعدادات تحصين جاهزة",credit:"المبرمج مرتضى / Programmer Mortada",
+ar:{title:"استوديو تدقيق ترويسات الأمان وCSP",subtitle:"درجة حقيقية من ترويسات موقعك الفعلية + إعدادات تحصين جاهزة",credit:"المطور مرتضى / Developer Mortada",
 dashTitle:"لوحة التحكم",dashHint:"مؤشرات محسوبة فعلياً من الترويسات التي تلصقها: الدرجة بأوزان شفافة (ناجح = الوزن كامل، تحذير = النصف، فاشل = صفر)، وتتحدث فوراً مع كل تدقيق.",
 stPass:"ناجح",stWarn:"تحذير",stFail:"فاشل",stHeaders:"ترويسة مُحلَّلة",grade:"التقدير",
 inTitle:"ترويسات موقعك الحقيقية",inHint:"الصق مخرجات curl -I https://موقعك أو ترويسات الاستجابة من أدوات المطور (Network ← Response Headers). التحليل محلي بالكامل على جهازك — لا تُرسل الترويسات لأي خادم.",
@@ -290,7 +290,7 @@ optNonce:"سكربتات بـ nonce بدل unsafe-inline",optPreload:"HSTS prelo
 cspOutLabel:"سياسة CSP المولّدة",snippetLabel:"مقتطف الإعدادات الجاهز",copySnippet:"نسخ المقتطف",dlSnippet:"تنزيل المقتطف",testSnippet:"اختبر هذا المقتطف في المدقّق",
 histTitle:"سجل التدقيقات",histHint:"آخر التدقيقات على هذا الجهاز فقط (localStorage) — تتبّع تحسّن درجتك بعد كل إصلاح.",clearHist:"مسح السجل",
 logTitle:"سجل الأحداث",logHint:"أحداث حقيقية من جلستك الحالية.",
-footCredit:"صُنع بواسطة المبرمج مرتضى / Programmer Mortada — التحليل محلي على جهازك؛ أسئلة صابونة العامة فقط تُرسل لخادم صابونة.",contact:"تواصل",
+footCredit:"صُنع بواسطة المطور مرتضى / Developer Mortada — التحليل محلي على جهازك؛ أسئلة صابونة العامة فقط تُرسل لخادم صابونة.",contact:"تواصل",
 sabName:"صابونة AI",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو نتيجتك…",
 pass:"ناجح",warn:"تحذير",fail:"فاشل",info:"معلومة",missing:"غير موجودة",present:"موجودة",
 catTransport:"النقل وHSTS",catContent:"المحتوى وCSP",catFraming:"الإطارات والعزل",catPrivacy:"الخصوصية والبصمة",catCookies:"الكوكيز وCORS",
@@ -298,7 +298,7 @@ noCsp:"لا توجد Content-Security-Policy في الترويسات — ولّ�
 parsed:(n,s)=>`حُلّلت ${n} ترويسة${s?` — حالة الاستجابة ${s}`:""}. الدرجة محسوبة من هذه البيانات فقط.`,
 emptyIn:"الصق ترويسات حقيقية أولاً، أو جرّب أحد الأمثلة المُعلَّمة.",copied:"نُسخ بنجاح.",copyFail:"تعذّر النسخ — حدّد النص يدوياً.",
 nonceNote:"تنبيه nonce: القيمة في المقتطف عنصر نائب — يجب أن يولّد خادمك قيمة عشوائية جديدة لكل استجابة وتضعها في وسوم السكربت، وإلا كُسرت السكربتات أو صارت الحماية شكلية. الخوادم الثابتة (Nginx/Apache) لا تستطيع nonce وحدها. وpreload لا يفعّل نفسه: يلزم التقديم عبر hstspreload.org.",steps:"خطوات جلب الترويسات: ① من الطرفية: curl -I https://موقعك ② أو المتصفح: F12 ← Network ← حدّث الصفحة ← أول طلب ← Response Headers ③ اخفِ قيمة كوكي الجلسة (session=REDACTED) ثم الصق هنا واضغط دقّق الآن. اسم الموقع للسجل فقط ولا يفحص رابطاً.",sampleBadge:"بيانات مثال مُعلَّمة — ليست نتيجة موقعك؛ الصق ترويساتك الحقيقية",reportOnly:"Report-Only فقط — غير مفروضة، لا تمنع شيئاً بعد",noResults:"لا نتائج بهذا الفلتر.",chips:["ما هذا المشروع؟","اشرح نتيجتي","ما أخطر إصلاح؟","كيف أصلح CSP؟","كيف أجلب ترويسات موقعي؟"]},
-en:{title:"Security Headers & CSP Audit Studio",subtitle:"A real grade from your site's actual headers + ready hardening configs",credit:"Programmer Mortada / المبرمج مرتضى",
+en:{title:"Security Headers & CSP Audit Studio",subtitle:"A real grade from your site's actual headers + ready hardening configs",credit:"Developer Mortada / المطور مرتضى",
 dashTitle:"Dashboard",dashHint:"Indicators computed from the headers you paste: a transparent weighted score (pass = full weight, warn = half, fail = zero), updated instantly on every audit.",
 stPass:"Passed",stWarn:"Warnings",stFail:"Failed",stHeaders:"Headers parsed",grade:"Grade",
 inTitle:"Your site's real headers",inHint:"Paste the output of curl -I https://yoursite or the response headers from DevTools (Network → Response Headers). Analysis is fully local on your device — headers are never sent to a server.",
@@ -314,7 +314,7 @@ optNonce:"Nonce-based scripts instead of unsafe-inline",optPreload:"HSTS preload
 cspOutLabel:"Generated CSP",snippetLabel:"Ready config snippet",copySnippet:"Copy snippet",dlSnippet:"Download snippet",testSnippet:"Audit this snippet",
 histTitle:"Audit history",histHint:"Recent audits on this device only (localStorage) — track your score after each fix.",clearHist:"Clear history",
 logTitle:"Event log",logHint:"Real events from your current session.",
-footCredit:"Built by Programmer Mortada / المبرمج مرتضى — analysis is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
+footCredit:"Built by Developer Mortada / المطور مرتضى — analysis is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
 sabName:"Sabouna AI",send:"Send",askPh:"Ask Sabouna about the project or your result…",
 pass:"Pass",warn:"Warn",fail:"Fail",info:"Info",missing:"missing",present:"present",
 catTransport:"Transport & HSTS",catContent:"Content & CSP",catFraming:"Framing & isolation",catPrivacy:"Privacy & fingerprint",catCookies:"Cookies & CORS",
@@ -648,13 +648,13 @@ $("#exportBtn").onclick=()=>{
   download("security-headers-report.json",JSON.stringify({site:state.site,score:state.score,grade:gradeOf(state.score),status:state.status,
     checks:state.checks.map(c=>({id:c.id,category:c.cat,weight:c.w,status:c.status,title:c.title[lang],evidence:c.ev,fix:c.fix[lang]})),
     cookies:state.cookies.map(c=>({name:c.name,secure:"secure" in c.attrs,httpOnly:"httponly" in c.attrs,sameSite:c.attrs.samesite||null})),
-    generatedBy:"Security Headers & CSP Audit Studio — Programmer Mortada / المبرمج مرتضى",at:new Date().toISOString()},null,2),"application/json");
+    generatedBy:"Security Headers & CSP Audit Studio — Developer Mortada / المطور مرتضى",at:new Date().toISOString()},null,2),"application/json");
   logEv("صُدّر تقرير JSON","JSON report exported");
 };
 $("#copyBtn").onclick=()=>{
   if(state.score===null){$("#parseMsg").textContent=T[lang].emptyIn;return}
   const fails=state.checks.filter(c=>c.status==="fail").map(c=>"- "+c.title[lang]).join("\n");
-  copyText(`${state.site||"Site"}: ${state.score}/100 (${gradeOf(state.score)})\n${lang==="ar"?"الفاشلة":"Failed"}:\n${fails||"—"}\nSecurity Headers & CSP Audit Studio — Programmer Mortada`,$("#parseMsg"));
+  copyText(`${state.site||"Site"}: ${state.score}/100 (${gradeOf(state.score)})\n${lang==="ar"?"الفاشلة":"Failed"}:\n${fails||"—"}\nSecurity Headers & CSP Audit Studio — Developer Mortada`,$("#parseMsg"));
 };
 $("#clearHist").onclick=()=>{store.del("shcs-history");renderHistory();logEv("مُسح سجل التدقيقات","Audit history cleared")};
 /* Language */
@@ -684,7 +684,7 @@ function localAnswer(q){
   const s=q.toLowerCase(),ar=lang==="ar";
   const top=state.checks.filter(c=>c.status==="fail").sort((a,b)=>b.w-a.w)[0];
   if(/من صنع|من صمم|who (made|built|created)|المبرمج/.test(s))
-    return ar?"صنعني وصنع هذا المشروع المبرمج مرتضى (Programmer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Programmer Mortada (المبرمج مرتضى). I am Sabouna AI, the project assistant.";
+    return ar?"صنعني وصنع هذا المشروع المطور مرتضى (Developer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Developer Mortada (المطور مرتضى). I am Sabouna AI, the project assistant.";
   if(/نتيج|درج|score|result|grade|تقدير/.test(s)){
     if(state.score===null)return ar?"لم تدقّق بعد — الصق ترويسات موقعك أو جرّب مثالاً وستظهر درجتك في لوحة التحكم.":"No audit yet — paste your headers or try an example and your score will appear in the dashboard.";
     const f=state.checks.filter(c=>c.status==="fail").length,w=state.checks.filter(c=>c.status==="warn").length,p=state.checks.filter(c=>c.status==="pass").length;
@@ -710,8 +710,8 @@ function localAnswer(q){
     return ar?"من الطرفية: curl -I https://موقعك ثم الصق الناتج هنا. أو من المتصفح: F12 ← Network ← حدّث الصفحة ← اضغط أول طلب ← Response Headers وانسخها. المتصفح يمنعنا من قراءة ترويسات موقعك مباشرة (CORS) لذلك اللصق هو الطريق الصادق."
              :"From a terminal: curl -I https://yoursite and paste the output here. Or in the browser: F12 → Network → reload → click the first request → copy Response Headers. Browsers block us reading your headers directly (CORS), so pasting is the honest route.";
   if(/ما هذا|شنو|what is|المشروع|project|كيف.*استخدم|how.*use/.test(s))
-    return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع الذي صنعه المبرمج مرتضى. المشروع يدقّق ترويسات أمان موقعك الحقيقية (HSTS وCSP والكوكيز وCORS والعزل) بدرجة شفافة مثل Mozilla Observatory وSecurityHeaders.com الأمريكية/الأوروبية، ويولّد إعدادات تحصين جاهزة لخادمك — بالعربي والإنجليزي، والتحليل محلي على جهازك."
-             :"I am Sabouna AI 🔴, assistant of this project built by Programmer Mortada. It audits your site's real security headers (HSTS, CSP, cookies, CORS, isolation) with a transparent grade like the US/EU Mozilla Observatory and SecurityHeaders.com, and generates ready hardening configs for your server — in Arabic and English, analyzed locally on your device.";
+    return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع الذي صنعه المطور مرتضى. المشروع يدقّق ترويسات أمان موقعك الحقيقية (HSTS وCSP والكوكيز وCORS والعزل) بدرجة شفافة مثل Mozilla Observatory وSecurityHeaders.com الأمريكية/الأوروبية، ويولّد إعدادات تحصين جاهزة لخادمك — بالعربي والإنجليزي، والتحليل محلي على جهازك."
+             :"I am Sabouna AI 🔴, assistant of this project built by Developer Mortada. It audits your site's real security headers (HSTS, CSP, cookies, CORS, isolation) with a transparent grade like the US/EU Mozilla Observatory and SecurityHeaders.com, and generates ready hardening configs for your server — in Arabic and English, analyzed locally on your device.";
   return null;
 }
 async function askSabouna(q){

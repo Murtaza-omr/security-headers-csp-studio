@@ -1,10 +1,10 @@
 # استوديو تدقيق ترويسات الأمان وCSP | Security Headers & CSP Audit Studio
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 - المعاينة | Preview: https://murtaza-omr.github.io/security-headers-csp-studio/
 - المستودع | Repository: https://github.com/Murtaza-omr/security-headers-csp-studio
-- منصة المبرمج مرتضى | Mortada Platform: https://murtaza-omr.github.io/
+- منصة المطور مرتضى | Mortada Platform: https://murtaza-omr.github.io/
 
 ## الفكرة | Idea
 
@@ -38,4 +38,4 @@ Honestly: browsers block reading other sites' headers (CORS), so the project doe
 - هاتف | Phone: [+17633422732](tel:+17633422732)
 - هاتف | Phone: [+447576061496](tel:+447576061496)
 
-المبرمج مرتضى / Programmer Mortada
+المطور مرتضى / Developer Mortada
